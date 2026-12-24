@@ -1,0 +1,22 @@
+# Use existing package.json scripts and dependencies in your worktree.
+# Configure "test" to run once and exit.
+name: pnpm
+default_mode: inplace
+package_roots: ["."]
+kinds:
+  typecheck-full:
+    command: [pnpm, run, typecheck]
+    dir: .
+    estimate_mb: 4096
+  unit-test:
+    command: [pnpm, run, test]
+    dir: .
+    estimate_mb: 2048
+  lint:
+    command: [pnpm, run, lint]
+    dir: .
+    estimate_mb: 1024
+  build:
+    command: [pnpm, run, build]
+    dir: .
+    estimate_mb: 4096

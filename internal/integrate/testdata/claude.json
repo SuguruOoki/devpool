@@ -1,0 +1,64 @@
+{
+  "numStartups": 54,
+  "hasSeenTasksHint": true,
+  "tipsHistory": {
+    "auto-copy-config-hint": 45,
+    "new-user-warmup": 7
+  },
+  "cachedFeatureFlags": {
+    "flag_a": false,
+    "ratio": 0.25,
+    "big": 12345678901234567890,
+    "nothing": null
+  },
+  "firstStartTime": "2026-01-02T03:04:05.678Z",
+  "userID": "0000000000000000000000000000000000000000000000000000000000000000",
+  "note": "日本語 <tag> & \"quoted\" \\ back\nslash  ",
+  "projects": {
+    "/fixture/example/ghq/sample-api": {
+      "allowedTools": [],
+      "mcpServers": {},
+      "enabledMcpjsonServers": [],
+      "disabledMcpjsonServers": [],
+      "hasTrustDialogAccepted": true,
+      "lastCost": 1.5
+    },
+    "/fixture/example/work/app": {
+      "allowedTools": [],
+      "mcpServers": {
+        "local-only": {
+          "type": "stdio",
+          "command": "/usr/bin/true",
+          "args": []
+        }
+      },
+      "hasTrustDialogAccepted": false
+    }
+  },
+  "mcpServers": {
+    "sample-local": {
+      "type": "stdio",
+      "command": "/usr/bin/python3",
+      "args": [
+        "/fixture/example/.local/share/example/server.py"
+      ],
+      "alwaysLoad": true
+    },
+    "chrome-devtools": {
+      "type": "stdio",
+      "command": "/fixture/runtime/bin/node",
+      "args": [
+        "/fixture/example/.local/share/chrome-devtools/node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js",
+        "--executable-path=/fixture/example/.local/share/chrome-devtools/Google Chrome Beta.app/Contents/MacOS/Google Chrome Beta",
+        "--isolated",
+        "--no-usage-statistics"
+      ],
+      "alwaysLoad": true
+    },
+    "sample-remote": {
+      "type": "http",
+      "url": "https://mcp.example.invalid/v1/mcp?toolsets=core"
+    }
+  },
+  "grantLinksNoted": 1797295587019
+}

@@ -1,0 +1,18 @@
+{
+  "now": "2026-01-01T00:00:00Z",
+  "config": {"max_concurrent": 2},
+  "host": {
+    "observed_at": "2026-01-01T00:00:00Z",
+    "pressure": "normal",
+    "physical_mib": 8192,
+    "used_mib": 2048,
+    "physical_cores": 8,
+    "logical_cores": 8,
+    "active_cores": 8,
+    "cpu_busy_permille": 0
+  },
+  "requests": [
+    {"memory_mib": 3072, "cpus": 1},
+    {"memory_mib": 3072, "cpus": 1}
+  ]
+}

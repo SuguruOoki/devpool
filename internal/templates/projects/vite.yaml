@@ -1,0 +1,22 @@
+# A single Vite app at the repository root with locally installed dependencies.
+name: vite
+default_mode: inplace
+package_roots: ["."]
+server_profile: vite
+kinds:
+  build:
+    command: [pnpm, exec, vite, build]
+    dir: .
+    estimate_mb: 3072
+  unit-test:
+    command: [pnpm, exec, vitest, run]
+    dir: .
+    estimate_mb: 2048
+preview:
+  command: [pnpm, exec, vite, --host, 127.0.0.1, --strictPort]
+  dir: .
+  port: 0
+  port_args: [--port, "{port}"]
+  health_path: /
+  estimate_mb: 1024
+  watch: true

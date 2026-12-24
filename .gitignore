@@ -1,0 +1,27 @@
+# Build and test output
+/bin/
+/dist/
+/devpool
+/devpool-plan
+*.test
+*.prof
+coverage*.out
+*.log
+*.tmp
+.DS_Store
+.idea/
+.vscode/
+# Local inputs and state
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+*.db
+*.db-*
+*.sqlite*
+.devpool/
+devpool-home/
+config.local.*
+*.local.yaml
+node_modules/

@@ -1,0 +1,23 @@
+//go:build darwin && cgo
+
+// Only for the isolated, synthetic-reservation tests. This file cannot be
+// selected through any user, daemon or CLI option.
+package sysinfo
+
+import (
+	"time"
+
+	"github.com/SuguruOoki/devpool/internal/capacity"
+	"github.com/SuguruOoki/devpool/internal/core"
+)
+
+func PhysicalMemory() uint64 { return 24 << 30 }
+func MemorySnapshot() (core.MemorySnapshot, core.SwapSample, error) {
+	now := time.Now()
+	return core.MemorySnapshot{At: now, PhysicalMB: 24576, UsedMB: 4096, AvailableMB: 20480,
+			FreeMB: 16384, VerificationMB: 16384, KernelLevel: 1, SwapUsedMB: 128, SwapTotalMB: 1024},
+		core.SwapSample{At: now, PageBytes: 16384, Usage: &core.SwapUsage{UsedMiB: 128, TotalMiB: 1024}}, nil
+}
+func (m *CPUMonitor) Sample() capacity.CPU {
+	return capacity.CPU{Physical: 8, Logical: 16, Active: 16, At: time.Now(), Measured: true, BusyPermille: 250}
+}

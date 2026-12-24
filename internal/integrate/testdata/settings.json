@@ -1,0 +1,49 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__example__execute_code"
+    ]
+  },
+  "model": "opus",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/sample.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"$HOME/.example/hooks/sample.sh\" ]; then sh \"$HOME/.example/hooks/sample.sh\"; fi",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /fixture/example/.local/share/example/check.py hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": []
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "echo ok"
+  },
+  "theme": "dark"
+}

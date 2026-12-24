@@ -1,0 +1,30 @@
+# For one Go module at the repository root. Fetch dependencies separately.
+name: go
+default_mode: sandbox
+package_roots: ["."]
+kinds:
+  unit-test:
+    command: [go, test, -p, "1", ./...]
+    dir: .
+    estimate_mb: 1024
+  build:
+    command: [go, build, -p, "1", ./...]
+    dir: .
+    estimate_mb: 2048
+  lint:
+    command: [go, vet, ./...]
+    dir: .
+    estimate_mb: 1024
+sandbox:
+  enabled: true
+  env:
+    GOPROXY: "off"
+    GOSUMDB: "off"
+    GOWORK: "off"
+    GOENV: "off"
+    GOTOOLCHAIN: local
+    GOTELEMETRY: "off"
+    GOFLAGS: "-mod=readonly -buildvcs=false"
+    GOMAXPROCS: "2"
+  env_passthrough: [PATH, HOME, TMPDIR, GOCACHE, GOPATH, GOMODCACHE]
+  rewrite_output: true

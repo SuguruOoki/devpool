@@ -1,0 +1,29 @@
+# Optional settings. Merge into your personal config.yaml after reviewing the values.
+config_version: 1
+resources:
+  physical_memory_gb: auto
+  emergency_reserve_gb: auto
+  desktop_baseline_gb: auto
+  max_cpus: 0
+  heavy_job_concurrency: 1
+  unit_test_workers: 1
+  sql_test_workers: 1
+  monitor_interval_seconds: 2
+cpu_slots:
+  unit-test: 1
+  build: 1
+pressure:
+  swap_used_warn_mib: 8192
+  swapout_warn_mib_per_sec: 62.5
+  swapout_warn_pages_per_sec: 0
+  escalate_samples: 2
+  recovery_stable_seconds: 30
+agents:
+  mcp_fallback: deny
+  # This example is stricter than the compatibility default (passthrough).
+  mcp_outside: deny
+logs:
+  mode: memory
+  max_kib: 64
+  retain_jobs: 32
+  retention_hours: 12

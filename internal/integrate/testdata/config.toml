@@ -1,0 +1,53 @@
+# Codex の設定（テスト用の合成データ）
+model = "gpt-5.5"
+approval_policy = "on-request"
+notice = { hide_full_access_warning = true, nested = { a = [1, 2] } }
+
+[sandbox_workspace_write]
+network_access = false
+
+[rules]
+allow = [
+  "git status", # コメント
+  'literal \path',
+  "with \"escape\" and [brackets]",
+]
+
+[projects."/fixture/example/ghq/sample-api"]
+trust_level = "trusted"
+
+[profiles.notes]
+developer_note = """
+[not a header]
+multi line
+"""
+
+[mcp_servers.chrome-devtools]
+enabled = true
+command = "/fixture/runtime/bin/node"
+args = ["/fixture/example/.local/share/chrome-devtools/node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js", "--executable-path=/fixture/example/.local/share/chrome-devtools/Google Chrome Beta.app/Contents/MacOS/Google Chrome Beta", "--isolated", "--no-usage-statistics"] # 末尾のコメント
+
+[mcp_servers.chrome-devtools.tools.new_page]
+approval_mode = "approve"
+
+[mcp_servers.chrome-devtools.tools.evaluate_script]
+approval_mode = "approve"
+
+[mcp_servers.context7]
+command = "npx"
+args = ["-y", "@upstash/context7-mcp"]
+
+[mcp_servers.node_repl]
+command = "/usr/local/bin/node"
+args = [
+  "repl.js",
+]
+
+[mcp_servers.node_repl.env]
+NODE_ENV = "development"
+
+[hooks.state."/fixture/example/.codex/hooks.json:pre_tool_use:0:0"]
+trusted_hash = "sha256:0000"
+
+[[skills]]
+name = "x"

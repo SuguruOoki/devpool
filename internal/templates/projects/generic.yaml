@@ -1,0 +1,9 @@
+# Register one local Git repository for explicit commands and agent routing.
+# Add project-specific commands in your own config directory.
+name: generic
+default_mode: inplace
+package_roots: ["."]
+sandbox:
+  enabled: true
+  env_passthrough: [PATH, HOME, TMPDIR, LANG]
+  rewrite_output: true
