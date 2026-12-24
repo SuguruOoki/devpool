@@ -10,7 +10,7 @@
 
 CLI とデーモンには macOS、Git、Go 1.27.5 以降、Xcode Command Line Tools が必要です。cgo と macOS の SQLite を使います。基本のキュー操作に Node.js やブラウザは不要です。
 
-この非公開リポジトリにアクセスできるアカウントで、次を実行します。
+GitHub へのログインは不要です。ターミナルで次のコマンドを順に実行してください。
 
 ```sh
 git clone https://github.com/SuguruOoki/devpool.git
