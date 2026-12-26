@@ -52,6 +52,7 @@ devpool history --limit 2
 | 終了コードを受け取る | `devpool result "$id" --wait` |
 | 待機中の lint・型検査を省略する | `devpool skip "$id" --reason "理由"` |
 | メモリの記録と調整候補を見る | `devpool memory report --since 7d` |
+| この環境に合わせて設定を選ぶ | `devpool tune`、`devpool tune --help` |
 | ジョブを取り消す | `devpool cancel "$id"` |
 | 資源の割り当てを見る | `devpool config capacity` |
 | 使い方を調べる | `devpool help`、`devpool run --help`、`devpool queue --help` |
@@ -79,9 +80,17 @@ devpool test
 
 設定は自分の Mac に保存します。同じ Git 共通ディレクトリを使う worktree には自動で適用されます。`devpool run` はテンプレートにかかわらず現在のディレクトリで実行するのが既定です。
 
+## AI に、この環境に合わせてもらう
+
+適したテストの並列数やメモリの初期予測は、Mac の構成とプロジェクトによって変わります。AI エージェントには、次のように頼みます。
+
+> `devpool tune --json` を読み、`rules` に従ってこの環境に合わせて。設定を変える前に、実測の結果と戻し方を見せて。
+
+`devpool tune bench` は設定を変えずにワーカー数ごとの時間とメモリを比べ、`devpool tune set` は承認した設定を 1 つだけ反映します。変更前の設定は保存し、戻すコマンドも表示します。
+
 ## 詳細
 
 - [実行とキュー管理](docs/queue.md) で優先度、タイムアウト、JSON 出力、待機理由と終了コードを説明しています。
-- [メモリ配分の見直し](docs/memory-tuning.md) に、記録する内容と AI に分析させる方法があります。
+- [メモリ配分の見直し](docs/memory-tuning.md) に、記録する内容、AI に分析させる方法、`devpool tune` で環境に合わせて設定を選ぶ方法があります。
 - [設定と運用](docs/setup.md) に独自コマンドの登録、ログやスナップショットの扱い、更新と削除の手順があります。
 - [開発とテスト](docs/development.md) にテスト方法、Go ライブラリ、実行を伴わない `devpool-plan` の例があります。

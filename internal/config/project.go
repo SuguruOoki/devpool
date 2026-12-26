@@ -41,8 +41,15 @@ type Project struct {
 	HeavyTaskLock ProjectLockBridge `json:"heavy_task_lock,omitzero"`
 	// Levels は検証レベルの推奨規則。
 	Levels []LevelRule `json:"levels,omitzero"`
+	// Tuning は devpool tune が書く、環境に合わせた調整値。
+	Tuning ProjectTuning `json:"tuning"`
 	// Notes は人間向けの注意書き（doctor で表示）。
 	Notes []string `json:"notes,omitzero"`
+}
+
+// ProjectTuning は環境に合わせた調整値。0 は全体の設定に従う。
+type ProjectTuning struct {
+	UnitTestWorkers int `json:"unit_test_workers"`
 }
 
 // ProjectMatch は Worktree の判定条件。どれか 1 つに一致すれば対象。
@@ -216,6 +223,9 @@ func ParseProject(b []byte) (Project, error) {
 	case "", "vite":
 	default:
 		return Project{}, errors.New("server_profile は vite / 空のいずれかです")
+	}
+	if n := pr.Tuning.UnitTestWorkers; n < 0 || n > 1<<20 {
+		return Project{}, errors.New("tuning.unit_test_workers は 0 以上で指定してください")
 	}
 	for k := range pr.Kinds {
 		if _, err := core.ParseKind(k); err != nil {

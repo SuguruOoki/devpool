@@ -34,6 +34,8 @@ const usage = `devpool — ローカル開発環境のリソース管理（Codex
   memory                   メモリの内訳（RSS 合計と物理使用量を区別）
   memory report [--since 7d] [--until 0h] [--json]   記録を集計し、配分の調整候補を出す（設定は変えない）
   memory samples [--since 24h] [--until 0h]          1 分ごとの記録を JSON Lines で出す
+  tune [--json]            この環境に合わせた設定の候補と、AI 向けの進め方（変更しない）
+  tune bench|set           ワーカー数を実測で比べる・承認した設定を適用する（tune --help）
   swap [--watch] [--json]   スワップの使用量・増減・読み戻しと書き出しの速度
   queue [--watch]          実行中・待機中のジョブと待機理由
   history [--kind K] [--project P] [--limit N]
@@ -116,6 +118,8 @@ func run(args []string) int {
 		return cmdPS(rest)
 	case "memory":
 		return cmdMemory(rest)
+	case "tune":
+		return cmdTune(rest)
 	case "swap":
 		return cmdSwap(rest)
 	case "queue":

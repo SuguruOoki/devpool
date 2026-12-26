@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/SuguruOoki/devpool/internal/core"
 	"github.com/SuguruOoki/devpool/internal/yamlite"
 )
 
@@ -87,4 +88,20 @@ func ResetReserve(src []byte, detected int64) ([]byte, error) {
 		return nil, fmt.Errorf("自動設定の反映を確認できません")
 	}
 	return edited, c.Validate()
+}
+
+// EditEstimate は種別の初期予測だけを書き換え、設定として読み直して確かめる。
+func EditEstimate(src []byte, kind core.JobKind, mb int64) ([]byte, error) {
+	edited, err := yamlite.SetNumber(src, "estimates_mb", string(kind), float64(mb))
+	if err != nil {
+		return nil, err
+	}
+	cfg, err := decodeFor(edited, physicalMiB())
+	if err != nil {
+		return nil, err
+	}
+	if cfg.EstimateMB(kind) != mb {
+		return nil, fmt.Errorf("estimates_mb.%s の書き換えを確認できません", kind)
+	}
+	return edited, cfg.Validate()
 }

@@ -61,6 +61,8 @@ func jobHelp(cmd string, args []string) string {
 		return "devpool skip <id> --reason TEXT [--approved] [--json]\n待機中の lint・typecheck を省略し、未実行として記録します。AI エージェントは、ユーザーの承認を得てから --approved を付けます。"
 	case "memory":
 		return "devpool memory [--json]\ndevpool memory report [--since 7d] [--until 0h] [--json]\ndevpool memory samples [--since 24h] [--until 0h]\nメモリの内訳、記録の集計と調整候補、1 分ごとの記録を表示します。設定は変更しません。"
+	case "tune":
+		return tuneUsage
 	case "explain":
 		return "devpool explain <id> [--json]\nジョブの待機理由を表示します。"
 	case "logs":

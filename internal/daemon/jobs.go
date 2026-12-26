@@ -364,6 +364,9 @@ func (d *Daemon) submitRun(cl *client, req ipc.SubmitRequest, server *serverRun)
 		Command: redact.Executable(req.Argv), Cwd: cwd, Mode: mode, Cold: req.Cold, State: core.StateQueued,
 		EnqueuedAt: now, Agent: req.Agent, Session: req.Session, ParentJob: req.ParentJob, Source: req.Source,
 	}
+	if proj != nil && proj.Tuning.UnitTestWorkers > 0 {
+		cfg.Resources.UnitTestWorkers = proj.Tuning.UnitTestWorkers
+	}
 	group := unitGroup(rec, cfg, kc, req.Argv)
 	if group == "" {
 		group = lintGroup(rec, req.Argv)
@@ -506,6 +509,9 @@ func (d *Daemon) schedRequest(r *run) scheduler.Request {
 	d.mu.Lock()
 	cpus := d.cfg.CPURequest(rec.Kind)
 	d.mu.Unlock()
+	if rec.Kind == core.KindUnitTest && r.proj != nil {
+		cpus = max(cpus, r.proj.Tuning.UnitTestWorkers)
+	}
 	if rec.Kind == core.KindUnitTest || rec.Kind == core.KindSQLTest {
 		if workers, err := strconv.Atoi(r.kindCfg.Env["VITEST_MAX_WORKERS"]); err == nil && workers > 0 {
 			cpus = max(cpus, workers)
@@ -833,6 +839,9 @@ func (d *Daemon) kindEnv(r *run) map[string]string {
 	switch r.rec.Kind {
 	case core.KindUnitTest:
 		workers = d.cfg.Resources.UnitTestWorkers
+		if r.proj != nil && r.proj.Tuning.UnitTestWorkers > 0 {
+			workers = r.proj.Tuning.UnitTestWorkers
+		}
 	case core.KindSQLTest:
 		workers = d.cfg.Resources.SQLTestWorkers
 	}
