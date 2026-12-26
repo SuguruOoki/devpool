@@ -316,7 +316,9 @@ func streamJob(req ipc.Request, o streamOpts) int {
 				}
 				_, _ = w.Write(ev.Data)
 			case ipc.EvExit:
-				if ev.Message != "" && ev.State != string(core.StateSucceeded) && ev.State != string(core.StateFailed) {
+				if ev.State == string(core.StateSkipped) {
+					info(false, "job %d: %s", ev.JobID, ev.Message) // 合格と取り違えないよう --quiet でも知らせる
+				} else if ev.Message != "" && ev.State != string(core.StateSucceeded) && ev.State != string(core.StateFailed) {
 					info(o.quiet, "job %d: %s（%s）", ev.JobID, ev.Message, ev.State)
 				} else if ev.State == string(core.StateFailed) && ev.Message != "" {
 					info(o.quiet, "job %d: %s", ev.JobID, ev.Message)

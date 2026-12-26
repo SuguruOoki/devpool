@@ -283,6 +283,32 @@ func cmdCancel(args []string) int {
 	return exitOK
 }
 
+// cmdSkip は待機中の検査を省略する。AI エージェントからはユーザーの承認（--approved）を求める。
+func cmdSkip(args []string) int {
+	f := parseFlags(args, []string{"approved"}, []string{"reason"})
+	if f.err != nil {
+		errorf("%v", f.err)
+		return exitUsage
+	}
+	id, ok := jobIDArg(f)
+	if !ok {
+		return exitUsage
+	}
+	agent, _ := shim.AgentFromEnv(shim.EnvMap(os.Environ()))
+	var out map[string]any
+	if err := callReq(ipc.Request{Op: "skip", JobID: id, Params: mustJSON(map[string]any{
+		"reason": f.s("reason"), "approved": f.b("approved"), "agent": agent})}, &out); err != nil {
+		errorf("%v", err)
+		return remoteCode(err, exitInternal)
+	}
+	if f.b("json") {
+		printJSON(out)
+	} else {
+		fmt.Printf("job %d: %v\n", id, out["message"])
+	}
+	return exitOK
+}
+
 func cmdLogs(args []string) int {
 	f := parseFlags(args, []string{"follow"}, nil)
 	id, ok := jobIDArg(f)
@@ -350,6 +376,12 @@ func cmdExplain(args []string) int {
 		printJSON(out)
 	} else {
 		fmt.Println(out["explain"])
+		if choices, _ := out["choices"].([]any); len(choices) > 0 {
+			fmt.Println("選べる対応:")
+			for _, c := range choices {
+				fmt.Printf("  %v\n", c)
+			}
+		}
 	}
 	return exitOK
 }

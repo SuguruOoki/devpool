@@ -83,7 +83,14 @@ func unitGroup(rec store.JobRecord, cfg config.Config, kc config.KindConfig, arg
 // measurements, but keep large failures as a floor. Never lower the estimate
 // after a matching resource exhaustion or if the group is uncertain.
 func unitFileEstimate(rows []store.UnitPeak, group string, general []int64, cfg config.SchedulerConfig) (int64, string) {
-	if group == "" || len(general) == 0 || math.IsNaN(cfg.SafetyFactor) || math.IsInf(cfg.SafetyFactor, 0) {
+	return groupEstimate("unit-files", rows, func(scope string) bool {
+		return group != "" && (strings.HasPrefix(scope, group) || unitFilePrefix(scope) == group)
+	}, general, cfg)
+}
+
+// groupEstimate は、match に合う実測の最大値と全体の中央値の大きい方に係数を掛ける。
+func groupEstimate(label string, rows []store.UnitPeak, match func(string) bool, general []int64, cfg config.SchedulerConfig) (int64, string) {
+	if len(general) == 0 || math.IsNaN(cfg.SafetyFactor) || math.IsInf(cfg.SafetyFactor, 0) {
 		return 0, ""
 	}
 	var peak int64
@@ -91,7 +98,7 @@ func unitFileEstimate(rows []store.UnitPeak, group string, general []int64, cfg 
 	for _, row := range rows {
 		// Older shims persisted normalized scopes. Opaque, unclassified
 		// digests cannot be assigned to a file group.
-		if !strings.HasPrefix(row.Scope, group) && unitFilePrefix(row.Scope) != group {
+		if !match(row.Scope) {
 			continue
 		}
 		if row.State == core.StateResourceExhausted {
@@ -108,5 +115,5 @@ func unitFileEstimate(rows []store.UnitPeak, group string, general []int64, cfg 
 	median := estimator.Percentile(general, 50)
 	factor := max(1, cfg.SafetyFactor)
 	mb := estimator.WithSafetyFactor(max(peak, median), factor)
-	return mb, fmt.Sprintf("unit-files(ok=%d,max=%d,p50=%d)*%g", success, peak, median, factor)
+	return mb, fmt.Sprintf("%s(ok=%d,max=%d,p50=%d)*%g", label, success, peak, median, factor)
 }

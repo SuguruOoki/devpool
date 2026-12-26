@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -294,6 +295,30 @@ func (s *Scheduler) Cancel(id int64, now time.Time) bool {
 	j.WaitCode = ""
 	j.NeedCPUs = 0
 	j.NeedMB = 0
+	return true
+}
+
+// Relax は待機中のジョブから重い検査を外し、軽い処理として扱う。待機中でなければ false。
+func (s *Scheduler) Relax(id, estimateMB int64) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	j, ok := s.jobs[id]
+	if !ok || j.State != core.StateQueued {
+		return false
+	}
+	j.Req.Kind = core.KindLightweight
+	j.Req.EstimateMB = min(j.Req.EstimateMB, estimateMB)
+	j.Req.Heavy = false
+	j.Req.FlightKey = "" // 検査を省略しない同じ要求を相乗りさせない
+	var locks []string
+	for _, l := range j.Req.Locks {
+		if !strings.HasPrefix(l, "heavy:") {
+			locks = append(locks, l)
+		}
+	}
+	j.Req.Locks = locks
+	j.Heavy = s.isHeavy(j.Req)
+	j.NeedsExclusive = needsExclusive(j.Req, s.budgetMB, s.exclusiveBudgetMB)
 	return true
 }
 

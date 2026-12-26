@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS browser_history (
   id INTEGER PRIMARY KEY AUTOINCREMENT, started_at INTEGER, stopped_at INTEGER,
   engine TEXT, mode TEXT, reason TEXT, reuse_count INTEGER, peak_mb INTEGER, detail TEXT
 );
+CREATE TABLE IF NOT EXISTS memory_samples (at INTEGER PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 `
 
@@ -269,6 +270,23 @@ func (s *Store) RecentUnitPeaks(project, dirSuffix string) ([]UnitPeak, error) {
 	    AND worktree<>'' AND cwd=worktree||?
 	    AND (state='resource_exhausted' OR (state IN ('succeeded','failed') AND peak_mb>0))
 	  ORDER BY id DESC LIMIT 50`, project, dirSuffix)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]UnitPeak, 0, len(rows))
+	for _, r := range rows {
+		out = append(out, UnitPeak{Scope: sqlite.Str(r[0]), PeakMB: sqlite.Int(r[1]), State: core.JobState(sqlite.Str(r[2]))})
+	}
+	return out, nil
+}
+
+// RecentLintPeaks は lint の範囲ごとの予測に使う実測。anyDir ならプロジェクト内のすべてのディレクトリを対象にする。
+func (s *Store) RecentLintPeaks(project, dirSuffix string, anyDir bool) ([]UnitPeak, error) {
+	rows, err := s.db.Query(`SELECT scope, peak_mb, state FROM jobs
+	  WHERE project=? AND kind='lint' AND mode='inplace' AND cold=0 AND worktree<>''
+	    AND (source='shim' OR scope LIKE 'lint-commit-v1:%') AND (? OR cwd=worktree||?)
+	    AND (state='resource_exhausted' OR (state IN ('succeeded','failed') AND peak_mb>0))
+	  ORDER BY id DESC LIMIT 200`, project, anyDir, dirSuffix)
 	if err != nil {
 		return nil, err
 	}

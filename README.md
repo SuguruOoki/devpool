@@ -50,6 +50,8 @@ devpool history --limit 2
 | 待機理由を確認する | `devpool explain "$id"` |
 | 出力だけ追跡する | `devpool logs "$id" -f` |
 | 終了コードを受け取る | `devpool result "$id" --wait` |
+| 待機中の lint・型検査を省略する | `devpool skip "$id" --reason "理由"` |
+| メモリの記録と調整候補を見る | `devpool memory report --since 7d` |
 | ジョブを取り消す | `devpool cancel "$id"` |
 | 資源の割り当てを見る | `devpool config capacity` |
 | 使い方を調べる | `devpool help`、`devpool run --help`、`devpool queue --help` |
@@ -80,5 +82,6 @@ devpool test
 ## 詳細
 
 - [実行とキュー管理](docs/queue.md) で優先度、タイムアウト、JSON 出力、待機理由と終了コードを説明しています。
+- [メモリ配分の見直し](docs/memory-tuning.md) に、記録する内容と AI に分析させる方法があります。
 - [設定と運用](docs/setup.md) に独自コマンドの登録、ログやスナップショットの扱い、更新と削除の手順があります。
 - [開発とテスト](docs/development.md) にテスト方法、Go ライブラリ、実行を伴わない `devpool-plan` の例があります。

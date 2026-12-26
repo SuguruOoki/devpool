@@ -56,7 +56,9 @@ type run struct {
 	longLived      bool
 	pinned         bool
 	onFinish       []func()
-	lastWait       string // 直近に通知した待機理由
+	lastWait       string       // 直近に通知した待機理由
+	offered        bool         // 待機中に選べる対応を通知済みか
+	skipKind       core.JobKind // git commit のフック内で省略する検査
 }
 
 // client は CLI の 1 接続（または daemon 内部の依頼元）。
@@ -363,8 +365,11 @@ func (d *Daemon) submitRun(cl *client, req ipc.SubmitRequest, server *serverRun)
 		EnqueuedAt: now, Agent: req.Agent, Session: req.Session, ParentJob: req.ParentJob, Source: req.Source,
 	}
 	group := unitGroup(rec, cfg, kc, req.Argv)
+	if group == "" {
+		group = lintGroup(rec, req.Argv)
+	}
 	if rec.Scope == "" {
-		rec.Scope = scopeOf(req.Argv)
+		rec.Scope = group + scopeOf(req.Argv)
 	} else {
 		rec.Scope = group + cachekey.BytesHash([]byte(req.Scope))
 	}
@@ -585,6 +590,14 @@ func (d *Daemon) estimate(cfg config.Config, rec store.JobRecord, kc config.Kind
 		samples, _ = d.store.PeakSamples(rec.Project, rec.Kind, rec.Mode, rec.Cold, 50)
 	}
 	mb, basis := estimator.Estimate(samples, initial, cfg.Scheduler.MinSamples, cfg.Scheduler.SafetyFactor)
+	if rec.Kind == core.KindLint && group != "" && basis != "initial" {
+		if rows, match := d.lintEstimate(rec, group); match != nil {
+			if scoped, why := groupEstimate("lint-files", rows, match, samples, cfg.Scheduler); scoped > 0 && scoped < mb {
+				return scoped, why
+			}
+		}
+		return mb, basis
+	}
 	if group != "" && basis != "initial" {
 		suffix := strings.TrimPrefix(rec.Cwd, rec.Worktree)
 		if rows, err := d.store.RecentUnitPeaks(rec.Project, suffix); err == nil {
@@ -791,9 +804,15 @@ func (r *run) stopStateOr(def core.JobState) core.JobState {
 // jobEnv はジョブに渡す環境変数（依頼元の環境 + devpool の変数 + 種別ごとの変数）。
 func (d *Daemon) jobEnv(r *run) []string {
 	env := filterEnv(r.req.Env, func(k string) bool {
-		return k != core.EnvOwnerToken && k != core.EnvJobID && k != core.EnvActive
+		return k != core.EnvOwnerToken && k != core.EnvJobID && k != core.EnvActive && k != core.EnvSkipCheck
 	})
 	env = append(env, core.EnvActive+"=1", core.EnvJobID+"="+strconv.FormatInt(r.id, 10))
+	r.mu.Lock()
+	skip := r.skipKind
+	r.mu.Unlock()
+	if skip != "" {
+		env = append(env, core.EnvSkipCheck+"="+string(skip))
+	}
 	if r.server != nil {
 		return env
 	}

@@ -32,6 +32,8 @@ const usage = `devpool — ローカル開発環境のリソース管理（Codex
   status [--watch]         マシン・エージェント・ジョブ・環境・管理対象外の重いプロセス
   ps [--all]               devpool が所有するプロセス（--all で管理対象外も表示）
   memory                   メモリの内訳（RSS 合計と物理使用量を区別）
+  memory report [--since 7d] [--until 0h] [--json]   記録を集計し、配分の調整候補を出す（設定は変えない）
+  memory samples [--since 24h] [--until 0h]          1 分ごとの記録を JSON Lines で出す
   swap [--watch] [--json]   スワップの使用量・増減・読み戻しと書き出しの速度
   queue [--watch]          実行中・待機中のジョブと待機理由
   history [--kind K] [--project P] [--limit N]
@@ -61,6 +63,7 @@ const usage = `devpool — ローカル開発環境のリソース管理（Codex
   explain <id>             待機理由を表示する
   result <id> [--wait] [--follow]  結果と終了コードを取得する
   logs <id> [-f]           保存済みの出力を表示する。-f で追跡する
+  skip <id> --reason TEXT [--approved]  待機中の lint・typecheck を省略する
   cancel <id>              待機中または実行中のジョブを取り消す
 
 ブラウザ:
@@ -139,6 +142,8 @@ func run(args []string) int {
 		return cmdRelease(rest)
 	case "cancel":
 		return cmdCancel(rest)
+	case "skip":
+		return cmdSkip(rest)
 	case "logs":
 		return cmdLogs(rest)
 	case "result":

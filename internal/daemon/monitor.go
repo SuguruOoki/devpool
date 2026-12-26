@@ -5,11 +5,13 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"syscall"
 	"time"
 
 	"github.com/SuguruOoki/devpool/internal/core"
 	"github.com/SuguruOoki/devpool/internal/ipc"
+	"github.com/SuguruOoki/devpool/internal/memlog"
 	"github.com/SuguruOoki/devpool/internal/procmgr"
 	"github.com/SuguruOoki/devpool/internal/scan"
 	"github.com/SuguruOoki/devpool/internal/scheduler"
@@ -47,10 +49,12 @@ func (d *Daemon) monitorLoop() {
 				d.refreshScan(false)
 				lastScan = time.Now()
 			}
+			d.recordMemory(time.Now())
 			if time.Since(lastPrune) > 5*time.Minute {
 				d.mu.Lock()
 				d.sched.Prune(time.Now().Add(-10 * time.Minute))
 				d.mu.Unlock()
+				_ = d.store.PruneMemorySamples(time.Now().Add(-memlog.Retention))
 				d.expireOutputs(time.Now())
 				lastPrune = time.Now()
 			}
@@ -436,6 +440,17 @@ func (d *Daemon) scheduleOnce() {
 			msg := j.WaitReason
 			if j.NeedMB > 0 {
 				msg += fmt.Sprintf("（あと %s 必要）", core.FormatMB(float64(j.NeedMB)))
+			}
+			if j.NeedMB > 0 {
+				// メモリ待ちは長引きやすいので、最初に選べる対応を知らせる
+				choices := r.skipChoices()
+				r.mu.Lock()
+				first := !r.offered
+				r.offered = true
+				r.mu.Unlock()
+				if first && len(choices) > 0 {
+					msg += "\n  " + strings.Join(choices, "\n  ")
+				}
 			}
 			r.broadcast(ipc.Event{Type: ipc.EvQueued, JobID: r.id, Message: msg})
 		}

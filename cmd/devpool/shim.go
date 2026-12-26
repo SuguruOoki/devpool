@@ -12,6 +12,7 @@ import (
 	"github.com/SuguruOoki/devpool/internal/core"
 	"github.com/SuguruOoki/devpool/internal/integrate"
 	"github.com/SuguruOoki/devpool/internal/ipc"
+	"github.com/SuguruOoki/devpool/internal/paths"
 	"github.com/SuguruOoki/devpool/internal/shim"
 	"github.com/SuguruOoki/devpool/internal/worktree"
 )
@@ -34,6 +35,9 @@ func shimMain(name string, args []string) int {
 
 	if name == "node" && !shim.NodeCandidate(args) {
 		return passthrough()
+	}
+	if skipCheck(p, name, args, envm) {
+		return core.ExitOK
 	}
 	if ok, _ := shim.ShouldIntercept(envm, shim.InterceptConfig{}); !ok {
 		return passthrough()
@@ -87,6 +91,28 @@ func shimMain(name string, args []string) int {
 	}
 	quiet := envm["DEVPOOL_QUIET"] == "1"
 	return streamJob(ipc.Request{Op: "submit", Submit: &req}, streamOpts{quiet: quiet, onChild: passthrough})
+}
+
+// skipCheck は、devpool skip で省略が選ばれた git commit のフック内で、その検査だけを外す。
+func skipCheck(p paths.Paths, name string, args []string, envm map[string]string) bool {
+	kind := core.JobKind(envm[core.EnvSkipCheck])
+	if name != "pnpm" || envm[core.EnvActive] == "" || !kind.Skippable() {
+		return false
+	}
+	cwd, err := os.Getwd()
+	if err != nil {
+		return false
+	}
+	projects, _ := config.LoadProjects(p)
+	wt, proj, err := worktree.Route(cwd, projects)
+	if err != nil || proj == nil {
+		return false
+	}
+	if dec := shim.Classify(args, cwd, proj, wt.Root, readPackageScripts); dec.Action != shim.ActionRoute || dec.Kind != kind {
+		return false
+	}
+	fmt.Fprintf(os.Stderr, "[devpool] %s を省略しました（未実行）: pnpm %s\n", kind, strings.Join(args[:min(len(args), 2)], " "))
+	return true
 }
 
 func setEnvList(env []string, key, value string) []string {

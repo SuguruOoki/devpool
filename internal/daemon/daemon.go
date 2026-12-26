@@ -21,6 +21,7 @@ import (
 	"github.com/SuguruOoki/devpool/internal/config"
 	"github.com/SuguruOoki/devpool/internal/core"
 	"github.com/SuguruOoki/devpool/internal/ipc"
+	"github.com/SuguruOoki/devpool/internal/memlog"
 	"github.com/SuguruOoki/devpool/internal/paths"
 	"github.com/SuguruOoki/devpool/internal/pressure"
 	"github.com/SuguruOoki/devpool/internal/procmgr"
@@ -56,6 +57,7 @@ type Daemon struct {
 	cpuSampler   sysinfo.CPUMonitor // monitorLoop owns the previous tick counters
 	direct       directBrowser
 	swap         pressure.SwapMonitor // monitorLoop だけが更新する
+	memWindow    memlog.Window        // monitorLoop だけが更新する
 	gate         pressure.Gate
 	swapOutKnown bool
 	swapOutMiB   float64

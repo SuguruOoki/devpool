@@ -80,6 +80,8 @@ func (d *Daemon) handle(cl *client, req ipc.Request) *run {
 		}
 		d.stopRun(r, core.StateCanceled, "devpool cancel により取り消しました")
 		cl.send(ipc.Result(map[string]any{"canceled": req.JobID}))
+	case "skip":
+		d.handleSkip(cl, req)
 	case "detach":
 		// 依頼元が切断しても続行させる（--async 相当に切り替える）
 		r := d.findRun(req.JobID)
@@ -100,6 +102,8 @@ func (d *Daemon) handle(cl *client, req ipc.Request) *run {
 		cl.send(ipc.Result(d.ps(paramBool(req.Params, "all"))))
 	case "memory":
 		cl.send(ipc.Result(d.memoryReport()))
+	case "memory-report", "memory-samples":
+		d.handleMemoryLog(cl, req)
 	case "swap":
 		d.mu.Lock()
 		report := d.mem.Swap
@@ -158,7 +162,13 @@ func (d *Daemon) handle(cl *client, req ipc.Request) *run {
 		d.mu.Lock()
 		msg := d.sched.Explain(req.JobID, res)
 		d.mu.Unlock()
-		cl.send(ipc.Result(map[string]any{"job_id": req.JobID, "explain": msg}))
+		out := map[string]any{"job_id": req.JobID, "explain": msg}
+		if r := d.findRun(req.JobID); r != nil {
+			if c := r.skipChoices(); len(c) > 0 {
+				out["choices"] = c
+			}
+		}
+		cl.send(ipc.Result(out))
 	default:
 		if handled := d.ext.handle(d, cl, req); handled {
 			return nil
@@ -645,14 +655,9 @@ func (d *Daemon) ps(all bool) []ProcView {
 // memoryReport はメモリの内訳。RSS の単純合計と物理メモリの使用量を区別して示す。
 func (d *Daemon) memoryReport() MemoryReport {
 	rep := d.refreshScan(false)
-	mr := MemoryReport{Machine: d.machineView(), ByCategory: map[string]float64{}, ByWorktree: map[string]float64{},
+	mr := MemoryReport{Machine: d.machineView(), ByCategory: usageByCategory(rep), ByWorktree: map[string]float64{},
 		RSSSumMB: rep.RSSSumMB, FootSumMB: rep.FootSumMB}
 	for _, p := range rep.Processes {
-		cat := p.Category
-		if cat == "" {
-			cat = "other"
-		}
-		mr.ByCategory[cat] += p.MemoryMB
 		if p.Worktree != "" {
 			mr.ByWorktree[p.Worktree] += p.MemoryMB
 		}
@@ -663,7 +668,6 @@ func (d *Daemon) memoryReport() MemoryReport {
 		}
 	}
 	for _, b := range rep.Browsers {
-		mr.ByCategory["browser:"+b.Product] += b.TotalMB
 		if b.Managed {
 			mr.ManagedMB += b.TotalMB
 		} else {

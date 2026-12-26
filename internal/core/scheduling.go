@@ -48,6 +48,11 @@ func (k JobKind) IsHeavy() bool {
 	return false
 }
 
+// Skippable は、利用者の判断で省略できる静的検査か。
+func (k JobKind) Skippable() bool {
+	return k == KindLint || k == KindTypecheckSrc || k == KindTypecheckFull
+}
+
 // UsesBrowser はブラウザを起動しうる種別か。
 func (k JobKind) UsesBrowser() bool { return k == KindE2E || k == KindBrowser }
 
@@ -63,6 +68,7 @@ const (
 	StateFailed            JobState = "failed"
 	StateCanceled          JobState = "canceled"
 	StateSuperseded        JobState = "superseded"
+	StateSkipped           JobState = "skipped" // 利用者の判断で検査を省略した。合格ではない
 	StateTimedOut          JobState = "timed_out"
 	StateResourceExhausted JobState = "resource_exhausted"
 	StateInterrupted       JobState = "interrupted" // daemon 再起動などで中断

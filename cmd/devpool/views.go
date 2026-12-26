@@ -398,6 +398,14 @@ func cmdPS(args []string) int {
 }
 
 func cmdMemory(args []string) int {
+	if len(args) > 0 {
+		switch args[0] {
+		case "report":
+			return cmdMemoryReport(args[1:])
+		case "samples":
+			return cmdMemorySamples(args[1:])
+		}
+	}
 	f := parseFlags(args, nil, nil)
 	if f.err != nil {
 		errorf("%v", f.err)

@@ -72,12 +72,13 @@ type Ownership struct {
 const (
 	EnvOwnerToken   = "DEVPOOL_OWNER_TOKEN"
 	EnvJobID        = "DEVPOOL_JOB_ID"
-	EnvActive       = "DEVPOOL_ACTIVE"   // ジョブ内部で 1。シムの再入防止に使う
-	EnvAgent        = "DEVPOOL_AGENT"    // codex / claude
-	EnvSession      = "DEVPOOL_SESSION"  // devpool agent が割り当てるセッション ID
-	EnvHome         = "DEVPOOL_HOME"     // 設定・実行ファイル・状態を置く専用ディレクトリ
-	EnvShimDir      = "DEVPOOL_SHIM_DIR" // devpool agent が PATH に足したシムのディレクトリ
-	EnvDisable      = "DEVPOOL_DISABLE"  // 1 でシムを素通りにする
+	EnvActive       = "DEVPOOL_ACTIVE"     // ジョブ内部で 1。シムの再入防止に使う
+	EnvAgent        = "DEVPOOL_AGENT"      // codex / claude
+	EnvSession      = "DEVPOOL_SESSION"    // devpool agent が割り当てるセッション ID
+	EnvHome         = "DEVPOOL_HOME"       // 設定・実行ファイル・状態を置く専用ディレクトリ
+	EnvShimDir      = "DEVPOOL_SHIM_DIR"   // devpool agent が PATH に足したシムのディレクトリ
+	EnvDisable      = "DEVPOOL_DISABLE"    // 1 でシムを素通りにする
+	EnvSkipCheck    = "DEVPOOL_SKIP_CHECK" // git commit のフック内で省略する検査の種別
 	EnvSandboxRoot  = "DEVPOOL_SANDBOX_ROOT"
 	EnvWorktreeRoot = "DEVPOOL_WORKTREE_ROOT"
 )
